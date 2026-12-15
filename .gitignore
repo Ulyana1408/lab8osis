@@ -1,0 +1,31 @@
+# Скомпилированные бинарники
+sqlitefs
+*.o
+*.so
+
+# База данных SQLite и WAL-файлы
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Точка монтирования FUSE (содержимое не коммитим)
+mount/*
+!mount/.gitkeep
+
+# Результаты бенчмарков (большие CSV и графики)
+benchmark/results/*.csv
+benchmark/results/*.png
+
+# Python кэш
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Секреты (пароли S3) — методичка §5 запрещает
+.passwd-s3fs
+.env
+*.key
+
+# Логи
+*.log
