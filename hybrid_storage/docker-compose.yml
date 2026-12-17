@@ -53,8 +53,8 @@ services:
       AWS_ACCESS_KEY_ID: minioadmin
       AWS_SECRET_ACCESS_KEY: minioadmin123
     volumes:
-      # On native Linux hosts, bind-mount propagation (:rshared) can propagate /mnt/s3 across namespaces;
-      # on Docker Desktop macOS named volumes are used to avoid host_mnt BindOptions errors, and app-entrypoint ensures /data/warm mounts the same S3 bucket.
+      # Bind-mount propagation (:rshared) is used on native Linux to propagate /mnt/s3 across namespaces.
+      # Named volumes are used as fallback; app-entrypoint ensures /data/warm mounts the same S3 bucket.
       - s3fs_mount:/mnt/s3
     healthcheck:
       test: ["CMD-SHELL", "grep -qs ' /mnt/s3 fuse' /proc/mounts"]
