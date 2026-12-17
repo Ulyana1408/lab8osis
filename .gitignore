@@ -14,8 +14,6 @@ mount/*
 !mount/.gitkeep
 
 # Результаты бенчмарков (большие CSV и графики)
-benchmark/results/*.csv
-benchmark/results/*.png
 
 # Python кэш
 __pycache__/
@@ -30,3 +28,7 @@ __pycache__/
 # Логи
 *.log
 mount/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
