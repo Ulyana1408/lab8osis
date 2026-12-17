@@ -154,3 +154,26 @@ lab8osis/
 │   └── docker-compose.yml  #   minio + s3fs + app
 └── docs/ARCHITECTURE.md    # Задание 3: описание архитектуры
 ```
+
+---
+
+## Ключевые моменты (для устной защиты)
+
+### Задание 1 - SQLiteFS (C)
+- **PRAGMA:** `journal_mode=WAL` (параллельное чтение/запись), `synchronous=FULL` (данные не теряются при падении), `foreign_keys=ON` (каскадное удаление), `busy_timeout=5000` (ожидание блокировки).
+- **Транзакции:** `BEGIN IMMEDIATE` берёт write-lock сразу - предотвращает deadlock при конкурентной записи; write+size в одной транзакции.
+- **Инварианты POSIX:** read за EOF -> 0; rmdir непустого -> ENOTEMPTY (проверка через SELECT COUNT); mkdir существующего -> EEXIST; read каталога -> EISDIR.
+- **rename:** реализован рекурсивно (перенос поддерева через UPDATE путей) - +3 балла.
+- **Кэш отключён** через `attr_timeout=0` - данные всегда актуальны в SQLite.
+
+### Задание 2 - Benchmark S3
+- **boto3 быстрее на small files и metadata ops** - прямой HTTP PutObject без POSIX-оверхеда (VFS -> inode -> mount options = 3-4 лишних syscall на файл).
+- **s3fs стабильнее на sequential read** - буферизация FUSE.
+- **goofys выигрывает на random I/O** - агрессивный prefetch.
+- **cold-cache seeding** - перед чтением файл предварительно загружается через boto3, чтобы замерять чистую производительность клиента.
+
+### Задание 3 - Hybrid Storage
+- **Политики тиров:** HOT->WARM после 7 дней неактивности, WARM->COLD после 30 дней.
+- **auto-promote** - GET из WARM/COLD возвращает файл в HOT (кэш горячих данных).
+- **MD5 проверяется на каждой миграции** - протокол Copy-Verify-Delete гарантирует целостность.
+- **Команда `age`** - сдвигает `last_accessed` назад для симуляции простоя (демонстрация миграции без реального ожидания 7 дней).
